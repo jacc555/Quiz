@@ -280,6 +280,8 @@ h2{margin:0;font-size:1.5rem;flex:1}
 @keyframes gin{0%{transform:translateY(-46px) scale(.4);opacity:0}70%{transform:translateY(5px) scale(1.15);opacity:1}100%{transform:none}}
 .sl.w{width:auto;min-width:64px;padding:0 12px;font-size:1.3rem}.lt.w{width:auto;padding:0 14px;font-size:1.3rem}
 .setile{width:100%;flex-direction:row!important;gap:16px!important;min-height:92px!important;background:linear-gradient(120deg,#475569,#64748B)!important}
+.egtile{background:linear-gradient(120deg,#B45309,#F59E0B)!important;margin:0 0 14px}
+.egtile .em{animation:none!important}
 .setile .em{display:inline-block;animation:gspin 10s linear infinite}
 .setile small{display:block;font-size:.85rem;font-weight:500;opacity:.9;text-shadow:none}
 @keyframes gspin{to{transform:rotate(360deg)}}
@@ -338,7 +340,7 @@ const pnm=()=>{const p=PRF.list.find(x=>x.id===PRF.cur);return p?p.n:'';};
 const K0='quiz-wiedzy-v2',K=PRF.cur==='main'?K0:K0+'-'+PRF.cur,TL=10,LP=100;
 const RLN=5,RLW=2*3600*1000;/* limit skrzyń: RLN skrzyń z tego samego testu na RLW ms */
 const sv={t:0,b:{},img:{},nb:{},pz:0,pp:0,cp:0,rl:{}};
-try{const o=JSON.parse(localStorage.getItem(K)||'null');if(o&&typeof o.t==='number'){sv.t=o.t;sv.b=o.b||{};sv.img=o.img||{};sv.nb=o.nb||{};sv.pz=o.pz|0;sv.pp=o.pp|0;sv.cp=o.cp|0;sv.st=o.st||{};sv.rl=o.rl||{};}}catch(e){}
+try{const o=JSON.parse(localStorage.getItem(K)||'null');if(o&&typeof o.t==='number'){sv.t=o.t;sv.b=o.b||{};sv.img=o.img||{};sv.nb=o.nb||{};sv.pz=o.pz|0;sv.pp=o.pp|0;sv.cp=o.cp|0;sv.st=o.st||{};sv.rl=o.rl||{};sv.eh=o.eh||{};}}catch(e){}
 const ps=()=>{if(window.__qmImp)return;try{localStorage.setItem(K,JSON.stringify(sv));}catch(e){}};
 const sti=()=>{const z=sv.st||(sv.st={});z.tm=+z.tm||0;z.tc=z.tc||{};z.ok=z.ok|0;z.no=z.no|0;z.c=z.c||{};z.s=z.s||{};z.tt=z.tt|0;z.bs=z.bs|0;z.cs=z.cs|0;z.d=z.d||{};z.da=z.da||{};z.se=z.se|0;z.qc=z.qc|0;return z;};
 sti().se++;
@@ -1557,7 +1559,7 @@ if(QC.run)h+=`<div class="qcs"><b>Liczę pytania… ${Math.round(QC.p*100)}%</b>
 else h+=`<div class="sbr"><button class="sbtn" data-a="qcgo">🔄 Policz pytania</button></div><div class="qcs">Po dodaniu nowych pytań naciśnij przycisk, a liczba się zaktualizuje.</div>`;
 return h;};
 function qcPaint(){if(S.v!=='set')return;const el=document.getElementById('qcnt');if(el)el.innerHTML=qcHtml();}
-function qcRun(){if(QC.run)return;QC.run=true;QC.p=0;const jobs=[];SU.forEach(su=>(su.s||[]).forEach(s=>{if(typeof s[3]==='function')jobs.push([su.id,s[3],su.id==='mat'?4:2]);}));const acc={tot:0,ns:0,unb:0,cat:{}};let i=0;
+function qcRun(){if(QC.run)return;QC.run=true;QC.p=0;const jobs=[];SU.filter(x=>x.id!=='egz').forEach(su=>(su.s||[]).forEach(s=>{if(typeof s[3]==='function')jobs.push([su.id,s[3],su.id==='mat'?4:2]);}));const acc={tot:0,ns:0,unb:0,cat:{}};let i=0;
 const step=()=>{const t0=Date.now();while(i<jobs.length&&Date.now()-t0<20){const [id,g,lv]=jobs[i++];let n=0;try{n=qcSeed(()=>qcSub(g,lv));}catch(e){n=0;}if(n<0)acc.unb++;else{acc.tot+=n;acc.ns++;acc.cat[id]=(acc.cat[id]||0)+n;}}
 QC.p=i/jobs.length;if(i<jobs.length){qcPaint();setTimeout(step,S.v==='set'?0:30);return;}
 const prev=QC.done?QC.tot:0;Object.assign(QC,{done:true,run:false,tot:acc.tot,ns:acc.ns,unb:acc.unb,cat:acc.cat,nw:prev>0&&acc.tot>=prev+10?acc.tot-prev:0,at:Date.now()});
@@ -1828,10 +1830,11 @@ else{ok=`${cap}, ${n}${e}`;v=[`${cap} ${n}${e}`,`${cw[0]}, ${cw.slice(1).join(' 
 return mk('p3'+ok,'Które zdanie jest zapisane poprawnie?',eBig('🗣️'),sh([ok,...v.slice(0,l?3:2)]),ok);};
 
 function render(){let h=header(),su=SU[S.su],sg=su&&su.s[S.sg];
-if(S.v==='home')h+=`<div class="grid">${oIdx('home',SU.map(s=>s.id)).map(i=>{const s=SU[i];return `<button class="tile" style="--c:${s.c}" data-a="su" data-i="${i}" data-og="home" data-ok="${esc(s.id)}"><span class="em">${s.e}</span>${s.n}</button>`}).join('')}</div><div class="xhn">💡 Przytrzymaj kafelek 2 sekundy i przeciągnij, aby zmienić kolejność</div><button class="tile setile" style="--c:#64748B" data-a="set"><span class="em">⚙️</span><span>Ustawienia<small>Statystyki i informacje</small></span></button>`;
+if(S.v==='home')h+=`<button class="tile setile egtile" style="--c:#F59E0B" data-a="su" data-i="${SU.findIndex(x=>x.id==='egz')}"><span class="em">🎓</span><span>Egzamin<small>Sprawdź, co już umiesz</small></span></button><div class="grid">${oIdx('home',SU.map(s=>s.id)).filter(i=>SU[i].id!=='egz').map(i=>{const s=SU[i];return `<button class="tile" style="--c:${s.c}" data-a="su" data-i="${i}" data-og="home" data-ok="${esc(s.id)}"><span class="em">${s.e}</span>${s.n}</button>`}).join('')}</div><div class="xhn">💡 Przytrzymaj kafelek 2 sekundy i przeciągnij, aby zmienić kolejność</div><button class="tile setile" style="--c:#64748B" data-a="set"><span class="em">⚙️</span><span>Ustawienia<small>Statystyki i informacje</small></span></button>`;
 else if(S.v==='dz')h+=dzs(su);else if(S.v==='su'&&su.g)h+=dzv(su);else if(S.v==='su')h+=top(su.n)+`<div class="grid">${oIdx('s'+su.id,su.s.map(s=>s[0]+'|'+s[1])).map((i,j)=>{const s=su.s[i];return `<button class="tile" style="--c:${CO[j%7]}" data-a="sg" data-i="${i}" data-og="s${su.id}" data-ok="${esc(s[0]+'|'+s[1])}"><span class="em">${s[2]}</span>${s[1]}</button>`}).join('')}</div><div class="xhn">💡 Przytrzymaj kafelek 2 sekundy i przeciągnij, aby zmienić kolejność</div>`;
 else if(S.v==='art')h+=top('Plastyka')+`<div class="lvh">🖍️ Kolorowanki</div><div class="grid">${PIC.map((p,i)=>`<button class="tile" style="--c:${CO[i%7]}" data-a="pic" data-i="${i}"><span class="em">${p.e}</span>${p.n}<small>${p.p.length} elementów ${bst('art.'+i)}</small></button>`).join('')}</div><div class="lvh">✏️ Nauka rysowania</div><div class="grid"><button class="tile" style="--c:#22B573" data-a="drm" data-m="e"><span class="em">🌱</span>Łatwa<small>poprawiaj po liniach</small></button><button class="tile" style="--c:#FF5A5F" data-a="drm" data-m="h"><span class="em">🔥</span>Trudna<small>rysuj sam według wzoru</small></button><button class="tile" style="--c:#14B8A6" data-a="drm" data-m="l"><span class="em">📘</span>Nauka<small>rysuj krok po kroku</small></button></div>`+`<div class="lvh">🧠 Quiz</div><div class="grid"><button class="tile" style="--c:#8B5CF6" data-a="sg" data-i="0"><span class="em">🌈</span>Mieszanie kolorów</button></div>`;
 else if(S.v==='dr')h+=drMenu();else if(S.v==='drp')h+=drPlay();
+else if(S.v==='hub'&&su.id==='egz')h+=top(sg[1])+`<div class="card"><div class="big">📝</div><p>${sg[3].desc||'Liczenie elementów, dodawanie i odejmowanie do 10, zegar, liczby rzymskie i pieniądze.'}</p><p><b>${sg[3].exam().length} pytań</b> ${bst('egz.'+sg[0]+'.0')}</p></div><button class="btn" data-a="go" data-l="0" data-m="t">🎯 Zacznij egzamin</button>`;
 else if(S.v==='hub'){const k0=sg[0],rng=su.id==='mat'&&(RNGT.has(k0)||k0==='obj'),lv=k0==='obj'?[0]:['cnt','shop','cg'].includes(k0)?[0,1,2,3]:[0,1,2];
 if(rng)h+=top(sg[1])+`<div class="lvh">🎯 Testy</div><div class="grid">${lv.map(l=>`<button class="tile" style="--c:${['#22B573','#3B82F6','#FF5A5F','#8B5CF6'][l]}" data-a="go" data-l="${l}" data-m="t"><span class="em">${LBL[l][0]}</span>${l===3?'Trudny: '+LBL[l][1]:'Liczby '+LBL[l][1]}<small>${fitN(sg[3],l,TL)} pytań ${bst(su.id+'.'+k0+'.'+l)}</small></button>`).join('')}</div><details class="nau"><summary>📘 Nauka</summary><div class="grid">${lv.map(l=>`<button class="tile" style="--c:#14B8A6;min-height:96px" data-a="go" data-l="${l}" data-m="l"><span class="em">📘</span>Nauka ${l===3?LBL[l][1]:LBL[l][1]}</button>`).join('')}</div></details>`;
 else if(su.id==='mat'&&WPS.includes(k0))h+=wHub(sg,su);else if(k0==='pdop')h+=top(sg[1])+[['🖼️ Same grafiki',0],['🔤 Same nazwy',2]].map(([t,b])=>`<div class="lvh">${t}</div><div class="grid">${[0,1].map(x=>`<button class="tile" style="--c:${x?'#FF5A5F':'#22B573'}" data-a="go" data-l="${b+x}" data-m="t"><span class="em">🎯</span>${x?'🔥 Test trudny':'🌱 Test łatwy'}<small>${fitN(sg[3],b+x,TL)} pytań ${bst(su.id+'.'+k0+'.'+(b+x))}</small></button>`).join('')}</div>`).join('')+`<details class="nau"><summary>📘 Nauka</summary><div class="grid"><button class="tile" style="--c:#14B8A6" data-a="go" data-l="0" data-m="l"><span class="em">🖼️</span>Nauka<small>same grafiki</small></button><button class="tile" style="--c:#14B8A6" data-a="go" data-l="2" data-m="l"><span class="em">🔤</span>Nauka<small>same nazwy</small></button></div></details>`;
@@ -1855,7 +1858,7 @@ else if(q.t==='d'){b+=`<div class="bks">${q.bk.map((t,k)=>`<div class="bkt" data
 else if(q.t==='w'){b+=wPlay(q,n);}
 else if(q.t==='n'){const u=q.u||'';b+=q.two?`<div class="slots"><div class="sl f" data-a="tf" data-f="z" style="width:auto;min-width:104px;padding:0 14px;font-size:2rem;${S.tf!=='g'&&S.sel===null?'box-shadow:0 0 0 4px #3B82F6;':''}">${S.ty||'?'} zł</div><div class="sl f" data-a="tf" data-f="g" style="width:auto;min-width:104px;padding:0 14px;font-size:2rem;${S.tf==='g'&&S.sel===null?'box-shadow:0 0 0 4px #3B82F6;':''}">${S.ty2||'?'} gr</div></div>`:`<div class="slots"><div class="sl f" style="width:auto;min-width:150px;padding:0 16px;font-size:2.2rem">${S.ty?S.ty+u:'?'}</div></div>`;if(S.sel===null){const C=['#FF5A5F','#3B82F6','#22B573','#8B5CF6','#F97316','#EC4899'];b+=`<div class="kp">${['1','2','3','4','5','6','7','8','9','del','0','ok'].map((k,i)=>`<button style="background:${k==='ok'?'#22B573':k==='del'?'#64748B':C[i%6]}" data-a="key" data-k="${k}">${k==='del'?'<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H9l-6 7 6 7h12z"/><path d="M13 9.5l5 5M18 9.5l-5 5"/></svg>':k==='ok'?'✔':k}</button>`).join('')}</div>`;}else b+=`<div class="ans-box" style="${S.sel?'':'background:#FFE6E3;color:#B3302A'}">${S.sel?'Dobrze!':'Poprawnie: '+esc(q.a+u)}</div><button class="btn" data-a="next">${S.i+1<n?'Dalej →':'Zobacz wynik'}</button>`;}
 else{const w=S.bt.map(i=>q.o[i]);b+=`<div class="slots">${(q.ws||q.a.split('')).map((c,i)=>`<div class="sl${q.ws?' w':''}${w[i]?' f':''}">${w[i]?esc(w[i]):''}</div>`).join('')}</div><div class="pool">${q.o.map((c,i)=>`<button class="lt${q.ws?' w':''}" data-a="let" data-i="${i}" ${S.bt.includes(i)||S.sel!==null?'disabled':''}>${esc(c)}</button>`).join('')}</div>`;
-if(S.sel===null)b+=`<button class="btn s" data-a="undo">↩ Cofnij literę</button>`;else b+=`<div class="ans-box" style="${S.sel?'':'background:#FFE6E3;color:#B3302A'}">${S.sel?'Dobrze!':'Poprawnie: '+esc(q.a)}</div><button class="btn" data-a="next">${S.i+1<n?'Dalej →':'Zobacz wynik'}</button>`;}
+if(S.sel===null)b+=`<button class="btn s" data-a="undo">↩ Cofnij ${q.ws?'wyraz':'literę'}</button>`;else b+=`<div class="ans-box" style="${S.sel?'':'background:#FFE6E3;color:#B3302A'}">${S.sel?'Dobrze!':'Poprawnie: '+esc(q.a)}</div><button class="btn" data-a="next">${S.i+1<n?'Dalej →':'Zobacz wynik'}</button>`;}
 let r=top(L?'Nauka':'Test')+d+b;if(!L&&S.rs[S.i])r=r.replace(/<button class="btn" data-a="next">[^<]*<\/button>/,'');return r;}
 function res(){const L=S.m==='l',s=S.sc,rt=S.qs.length?s/S.qs.length:0,st=rt>=.9?3:rt>=.7?2:rt>=.5?1:0;
 if(L)return`<div class="card"><div class="big">📘</div><h2>Nauka zakończona!</h2><p>Teraz sprawdź się w teście.</p></div><button class="btn" data-a="go" ${S.ri?'':`data-l="${S.l||0}"`} data-m="t">🎯 Zacznij test</button><button class="btn s" data-a="back">Wróć</button>`;
@@ -2076,7 +2079,7 @@ else if(a==='exp')qmExport();else if(a==='imp')qmPick();
 else if(a==='qcgo')qcRun();
 else if(a==='set'){S.v='set';S.imsg=null;S.pmsg=null;}
 else if(a==='sg'){S.sg=+d.i;const k=su.s[S.sg][0];if(RID(su,k)){S.ri=true;S.l=null;S.m='t';S.qs=build(su.s[S.sg][3],null,TL);S.i=0;S.sc=0;S.sel=null;S.bt=[];S.ty='';iq();S.rs=[];S.v='play';}else{S.ri=false;S.v=(su.id==='sza'&&(k==='pz'||k==='gm'))?'chess':'hub';if(S.v==='chess')chInit(k);}}
-else if(a==='go'){S.l=d.l===undefined?null:+d.l;S.m=d.m;S.qs=build(su.s[S.sg][3],S.l,d.m==='t'?TL:8);S.i=0;S.sc=0;S.sel=null;S.bt=[];S.ty='';iq();S.rs=[];S.v='play';}
+else if(a==='go'){S.l=d.l===undefined?null:+d.l;S.m=d.m;S.qs=su.s[S.sg][3].exam?su.s[S.sg][3].fresh():build(su.s[S.sg][3],S.l,d.m==='t'?TL:8);S.i=0;S.sc=0;S.sel=null;S.bt=[];S.ty='';iq();S.rs=[];S.v='play';}
 else if(a==='pick'){if(S.sel!==null)return;const q=S.qs[S.i];S.sel=+d.i;point(q.o[S.sel]===q.a);}
 else if(a==='let'){const q=S.qs[S.i];const N=q.ws?q.ws.length:q.a.length;if(S.sel!==null||S.bt.length>=N)return;S.bt.push(+d.i);if(S.bt.length===N){const ok=S.bt.map(i=>q.o[i]).join(q.ws?' ':'')===q.a;S.sel=ok?1:0;point(ok);}}
 else if(a==='key'){const q=S.qs[S.i];if(S.sel!==null)return;if(q.two){const f=S.tf==='g'?'ty2':'ty',mx=S.tf==='g'?2:3;if(d.k==='del')S[f]=S[f].slice(0,-1);else if(d.k==='ok'){if(!S.ty&&!S.ty2)return;const ok=(+S.ty||0)*100+(+S.ty2||0)===q.cents;S.sel=ok?1:0;point(ok);}else if(S[f].length<mx)S[f]+=d.k;}else if(d.k==='del')S.ty=S.ty.slice(0,-1);else if(d.k==='ok'){if(!S.ty)return;const ok=S.ty===q.a;S.sel=ok?1:0;point(ok);}else if(S.ty.length<6)S.ty+=d.k;}
@@ -2223,6 +2226,113 @@ pol.g=[{id:'cm',n:'Części mowy',e:'🧩',c:'#8B5CF6',k:['cm','cm4','cmA','cmB'
 pol.g.forEach(g=>{g.k=g.k.filter(id=>f(id));});pol.dh='📖 Nauka o języku';pol.rl='🔤 Pozostałe quizy';}}
 
 {const mt1=SU.find(x=>x.id==='mat');if(mt1&&mt1.g){const pi=mt1.g.find(g=>g.id==='pi');if(pi)pi.after=['mul','div'];}}
+
+/* ===== EGZAMIN ===== */
+{const rows=(e,n)=>`<div class="big" style="font-size:44px;line-height:1.35">${n>5?e.repeat(5)+'<br>'+e.repeat(n-5):e.repeat(n)}</div>`;
+const uniq=(n,f)=>{const m=new Map();let g=0;while(m.size<n&&g++<500){const q=f(m.size);m.set(q.k,q);}return[...m.values()];};
+const RZY=['I','II','III','IV','V','VI','VII','VIII','IX','X'];
+const cnt=()=>{const e=P(['🍎','⭐','🎈','🐞','🍪','🚗','🐟','🌸']),n=R(1,10);return ny('ec'+n,'Policz elementy. Ile ich jest?',rows(e,n),n);};
+const add=()=>{const t=R(2,10),a=R(1,t-1),b=t-a;return ny('ea'+a+'_'+b,'Dodaj',eq(`${a} + ${b} = ?`),a+b);};
+const sub=()=>{const d=R(1,9),a=R(d+1,10),b=a-d;return ny('es'+a+'_'+b,'Odejmij',eq(`${a} − ${b} = ?`),a-b);};
+const read=()=>{const h=R(1,12),a=tm(h,0);return mk('eg'+h,'Która jest godzina?',clk(h,0),ch(a,Array.from({length:12},(_,i)=>tm(i+1,0)),4),a);};
+const set=()=>ZEG.ust(0);
+const rom=i=>{const n=R(1,10),r=RZY[n-1];return i%2?mk('er'+n,`Jak zapisać liczbę ${n} po rzymsku?`,eq(n),ch(r,RZY,4),r):mk('er'+n,'Jaka to liczba?',eq(r),ch(''+n,RZY.map((_,j)=>''+(j+1)),4),''+n);};
+const coins=()=>{let a,t;do{a=Array.from({length:R(2,4)},()=>P([1,2,5]));t=a.reduce((x,y)=>x+y,0);}while(t>10);a.sort((x,y)=>y-x);return ny('em'+a.join(''),'Ile złotych jest razem?',`<div class="mrow">${a.map(mny).join('')}</div>`,t,' zł');};
+const change=()=>{const [e,n]=P(IT),pay=P([5,10]),c=R(1,pay-1);return ny('er'+n+c+pay,`Płacisz za ${n} ${c} zł. Ile reszty dostaniesz?`,`<div class="shr"><span class="shi">${e}</span><span class="tag">${c} zł</span></div><div class="shp">Płacisz:</div><div class="mrow">${mny(pay)}</div>`,pay-c,' zł');};
+const buy=()=>{const t=R(2,10),a=R(1,t-1),b=t-a,x=sh(IT).slice(0,2);return ny('eb'+a+'_'+b,'Ile złotych zapłacisz za obie rzeczy?',`<div class="shr"><span class="shi">${x[0][0]}</span><span class="tag">${a} zł</span></div><div class="shr"><span class="shi">${x[1][0]}</span><span class="tag">${b} zł</span></div>`,a+b,' zł');};
+const make=()=>[...uniq(5,cnt),...uniq(3,add),...uniq(3,sub),...uniq(3,read),...uniq(3,set),...uniq(5,rom),...uniq(2,coins),...uniq(2,change),...uniq(2,buy)];
+const g=()=>P([cnt,add,sub,read,set,coins,change,buy])();g.exam=make;
+SU.push({id:'egz',n:'Egzamin',e:'🎓',c:'#F59E0B',s:[['mat','Matematyka – egzamin','🔢',g]]});}
+
+/* ===== EGZAMIN: PRZYRODA ===== */
+{const pic=e=>`<div class="big" style="font-size:96px;line-height:1.3">${e}</div>`;
+const q=(p,e,a,w,n)=>mk('ep'+p+e+a,p,pic(e),sh([a,...sh(w).slice(0,(n||4)-1)]),a);
+const PORY=['wiosna','lato','jesień','zima'];
+const pory=[['Kiedy spadają z drzew kolorowe liście?','🍂','jesień'],['Kiedy lepimy bałwana?','⛄','zima'],['Kiedy kąpiemy się w morzu i jest gorąco?','🏖️','lato'],['Kiedy kwitną pierwsze kwiaty i wracają bociany?','🌷','wiosna'],['Kiedy zbieramy kasztany?','🌰','jesień'],['Kiedy zaczynają się wakacje?','🎒','lato'],['Kiedy pada śnieg i jest mróz?','❄️','zima'],['Kiedy na drzewach pojawiają się pąki?','🌱','wiosna'],['Kiedy nosimy czapkę, szalik i rękawiczki?','🧣','zima'],['Kiedy dojrzewają truskawki i mocno grzeje słońce?','🍓','lato'],['Kiedy bociany odlatują i często pada deszcz?','🌧️','jesień'],['Kiedy topnieje śnieg i budzi się przyroda?','🐣','wiosna']].map(x=>()=>q(x[0],x[1],x[2],PORY.filter(y=>y!==x[2])));
+const ZDR=['🍎 jabłko','🥕 marchewka','🥛 mleko','🥦 brokuł','💧 woda','🍌 banan','🥗 sałatka'],NIE=['🍟 frytki','🍭 lizak','🥤 słodki napój gazowany','🍩 pączek','🍬 cukierki','🍫 batonik czekoladowy'];
+const zdro=[...[0,1,2].map(()=>()=>{const a=P(ZDR);return q('Co jest zdrowsze?','🍽️',a,NIE,3);}),
+...[['Co najlepiej pić, gdy chce się pić?','🚰','wodę',['colę','słodki napój','napój energetyczny']],['Co trzeba zrobić przed jedzeniem?','🍽️','umyć ręce',['obejrzeć bajkę','zjeść cukierka','położyć się spać']],['Który posiłek jemy rano?','🌅','śniadanie',['kolację','obiad','podwieczorek']],['Jak często warto jeść warzywa i owoce?','🥕','codziennie',['raz w miesiącu','tylko w święta','nigdy']],['Od czego mogą psuć się zęby?','🦷','od słodyczy',['od wody','od marchewki','od ogórka']]].map(x=>()=>q(x[0],x[1],x[2],x[3]))];
+const OW=[['🍎','jabłko'],['🍐','gruszka'],['🍌','banan'],['🍓','truskawka'],['🍇','winogrona'],['🍒','wiśnie'],['🍋','cytryna'],['🍉','arbuz']],WA=[['🥕','marchewka'],['🥔','ziemniak'],['🥒','ogórek'],['🥦','brokuł'],['🧅','cebula'],['🧄','czosnek'],['🌽','kukurydza'],['🥬','sałata']];
+const names=[...OW,...WA].map(x=>x[1]);
+const owoc=[...[...OW,...WA].map(x=>()=>q('Co to jest?',x[0],x[1],names.filter(y=>y!==x[1]))),
+()=>{const x=P(OW);return q('Który z nich to owoc?','🧺',x[1],WA.filter(y=>y[1]!=='kukurydza').map(y=>y[1]));},
+()=>{const x=P(WA.filter(y=>y[1]!=='kukurydza'));return q('Które z nich to warzywo?','🧺',x[1],OW.map(y=>y[1]));}];
+const NOC=['🦉 sowa','🦇 nietoperz','🦔 jeż','🦡 borsuk'],DZIEN=['🐿️ wiewiórka','🐝 pszczoła','🦋 motyl','🐔 kura','🐴 koń','🐄 krowa'];
+const noc=[...NOC.map(a=>()=>q('Które zwierzę jest aktywne w nocy?','🌙',a,DZIEN)),
+()=>q('Które zwierzę śpi w dzień głową w dół?','😴','🦇 nietoperz',DZIEN),
+()=>q('Który ptak poluje w nocy i woła „hu-hu”?','🌙','🦉 sowa',['🐔 kura','🕊️ gołąb','🦜 papuga']),
+()=>q('Które zwierzę świetnie widzi i słyszy w ciemności?','🌑','🦉 sowa',DZIEN),
+()=>q('Kto lata nocą i nie jest ptakiem?','🌃','🦇 nietoperz',['🦉 sowa','🕊️ gołąb','🐔 kura']),
+()=>q('Kto ma czarno-białe paski na głowie i wychodzi z nory nocą?','🌙','🦡 borsuk',['🐄 krowa','🐝 pszczoła','🐴 koń']),
+()=>q('Kto w dzień śpi w liściach, a nocą tupie po ogrodzie?','🍂','🦔 jeż',DZIEN),
+()=>q('Kto ma kolce i nocą szuka jedzenia?','🌙','🦔 jeż',['🐿️ wiewiórka','🐰 królik','🐸 żaba'])];
+const EMO=[['😀','radość'],['😢','smutek'],['😠','złość'],['😨','strach'],['😲','zdziwienie'],['😴','zmęczenie']];
+const emo=EMO.map(x=>()=>q('Jaką emocję pokazuje ta buzia?',x[0],x[1],EMO.map(y=>y[1]).filter(y=>y!==x[1])));
+[['Dostajesz wymarzony prezent. Co czujesz?','🎁','radość'],['Zepsuła się ulubiona zabawka. Co czujesz?','🧸','smutek'],['Ktoś zburzył Twoją wieżę z klocków. Co czujesz?','🧱','złość'],['Nagle słychać głośny grzmot. Co czujesz?','⛈️','strach'],['Z pustego kapelusza wyskakuje królik. Co czujesz?','🎩','zdziwienie'],['Po całym dniu zabawy oczy same się zamykają. Co czujesz?','🛏️','zmęczenie']].forEach(x=>emo.push(()=>q(x[0],x[1],x[2],EMO.map(y=>y[1]).filter(y=>y!==x[2]))));
+const take=(pool,n)=>{const m=new Map();for(const f of sh(pool)){const v=f();m.set(v.k,v);if(m.size===n)break;}return[...m.values()];};
+const make=()=>[...take(pory,5),...take(zdro,5),...take(owoc,6),...take(noc,5),...take(emo,5)];
+const g=()=>P([...pory,...zdro,...owoc,...noc,...emo])();g.exam=make;
+g.desc='Pory roku, zdrowe odżywianie, owoce i warzywa, zwierzęta nocne i emocje.';
+SU.find(x=>x.id==='egz').s.push(['prz','Przyroda – egzamin','🌳',g]);}
+
+/* ===== EGZAMIN: JĘZYK POLSKI ===== */
+{const pic=e=>`<div class="big" style="font-size:96px;line-height:1.3">${e}</div>`;
+const take=(pool,n)=>sh(pool).slice(0,n).map(f=>f());
+const LT='ABCDEFGIJKLMNOPRSTUWYZŁ'.split(''),low=x=>x.toLocaleLowerCase('pl');
+const WD=[['dom','🏠'],['kot','🐱'],['lis','🦊'],['ryba','🐟'],['mama','👩'],['okno','🪟'],['lampa','💡'],['rower','🚲'],['sowa','🦉'],['mapa','🗺️'],['but','👟'],['las','🌲'],['ser','🧀'],['parasol','☂️'],['auto','🚗'],['banan','🍌'],['kura','🐔'],['balon','🎈'],['tort','🎂'],['zebra','🦓'],['nos','👃'],['oko','👁️'],['dynia','🎃'],['motyl','🦋']];
+const first=WD.filter(x=>x[0]!=='dynia').map(x=>()=>{const a=x[0][0].toLocaleUpperCase('pl');return mk('jf'+x[0],'Na jaką literę zaczyna się nazwa obrazka?',pic(x[1]),ch(a,LT,4),a);});
+const pair=LT.map(c=>()=>mk('jp'+c,'Znajdź taką samą małą literę',eq(c),ch(low(c),LT.map(low),4),low(c)));
+const word=WD.map(x=>()=>{const o=ch(x[0],WD.map(y=>y[0]),4);const r=mk('jw'+x[0],'Przeczytaj wyraz i wybierz obrazek',eq(x[0]),o,x[0]);r.oi=o.map(w=>`<span style="font-size:2.8rem">${WD.find(y=>y[0]===w)[1]}</span>`);return r;});
+const match=()=>mtq(sh(WD).slice(0,4).map(x=>[x[1],x[0]]),'Połącz obrazek z wyrazem');
+const GW=['dom','kot','lis','ryba','mama','okno','lampa','rower','sowa','mapa','but','las','ser','parasol','auto','banan','kura','balon','tort','zebra','nos','oko','motyl','ul','osa','igła'];
+const SAM='aąeęioóuy',nSam=w=>[...w].filter(c=>SAM.includes(c)).length;
+const emj=w=>{const x=WD.find(y=>y[0]===w);return x?x[1]+' ':'';};
+const NUM=['1','2','3','4','5','6','7'];
+const count=GW.map(w=>()=>mk('jg'+w,`Ile głosek ma wyraz „${w}”?`,eq(emj(w)+w),ch(''+w.length,NUM,4),''+w.length));
+const vow=GW.map(w=>()=>mk('jv'+w,`Ile samogłosek ma wyraz „${w}”?`,eq(emj(w)+w),ch(''+nSam(w),['1','2','3','4'],4),''+nSam(w)));
+const kind=[...'AEIOUYBDKLMPRST'].map(c=>()=>{const a=SAM.includes(low(c))?'samogłoska':'spółgłoska';return mk('jk'+c,`Głoska „${low(c)}” to…`,eq(c+' '+low(c)),['samogłoska','spółgłoska'],a);});
+const ZD=[['Ala ma kota.','👧🐱'],['Tata myje auto.','👨🚗'],['Mama piecze ciasto.','👩🍰'],['Ola czyta książkę.','👧📖'],['Adam kopie piłkę.','👦⚽'],['Pies gryzie kość.','🐶🦴'],['Kot pije mleko.','🐱🥛'],['Zosia rysuje dom.','👧🏠'],['Tomek je jabłko.','👦🍎'],['Ptak buduje gniazdo.','🐦🪺'],['Kot śpi na kanapie.','🐱🛋️'],['Ryba pływa w wodzie.','🐟💧'],['Dzieci idą do szkoły.','🧒🏫'],['Pies biega po parku.','🐶🌳'],['Żaba skacze do stawu.','🐸💦'],['Babcia podlewa kwiaty.','👵🌷']];
+const sent=ZD.map(x=>()=>{const w=x[0].split(' ');let o=sh(w),g=0;while(o.join(' ')===x[0]&&g++<20)o=sh(w);return{k:'jz'+x[0],p:'Ułóż zdanie z wyrazów',big:pic(x[1]),t:'b',o,a:x[0],ws:w};});
+const make=()=>[...take(first,4),...take(pair,3),...take(word,5),match(),match(),...take(count,3),...take(vow,2),...take(kind,2),...take(sent,5)];
+const g=()=>P([...first,...pair,...word,...count,...vow,...kind,...sent])();g.exam=make;
+g.desc='Litery, czytanie wyrazów, głoski, samogłoski i spółgłoski oraz układanie zdań.';
+SU.find(x=>x.id==='egz').s.push(['pol','Język polski – egzamin','📖',g]);}
+
+/* kolejne podejście: nowe pytania, inne odpowiedzi i inne brzmienie poleceń */
+{const ROM={I:1,II:2,III:3,IV:4,V:5,VI:6,VII:7,VIII:8,IX:9,X:10};
+const nrm=x=>{const a=String(x.a).replace(':00','');return ''+(ROM[a]||a);};
+const phr=x=>{const k=String(x.k),p=x.p;let m;
+if(m=k.match(/^ea(\d+)_(\d+)/))return['Dodaj',`Ile to jest ${m[1]} dodać ${m[2]}?`,`Do liczby ${m[1]} dodaj ${m[2]}. Ile wyjdzie?`,'Jaki jest wynik dodawania?','Policz, ile jest razem'];
+if(m=k.match(/^es(\d+)_(\d+)/))return['Odejmij',`Ile to jest ${m[1]} odjąć ${m[2]}?`,`Od liczby ${m[1]} odejmij ${m[2]}. Ile zostanie?`,'Jaki jest wynik odejmowania?','Policz, ile zostanie'];
+if(/^ec/.test(k))return['Policz elementy. Ile ich jest?','Ile obrazków widzisz?','Przelicz i wpisz liczbę','Jaka liczba pasuje do tej gromadki?','Policz dokładnie. Ile tu jest rzeczy?'];
+if(/^eg/.test(k))return['Która jest godzina?','Którą godzinę pokazuje zegar?','Odczytaj godzinę z zegara','Spójrz na wskazówki. Jaka to godzina?'];
+if(/^ck/.test(k))return[`Ustaw na zegarze godzinę ${x.a}`,`Przesuń wskazówkę, aby zegar pokazywał ${x.a}`,`Pokaż na zegarze godzinę ${x.a}`,`Zrób tak, żeby była godzina ${x.a}`];
+if(/^er\d+$/.test(k))return ROM[x.a]?[p,'Którym znakiem rzymskim zapiszesz tę liczbę?','Wybierz tę samą liczbę zapisaną po rzymsku','Znajdź rzymski zapis tej liczby']:['Jaka to liczba?','Odczytaj liczbę rzymską','Co oznacza ten rzymski zapis?','Ile to jest?'];
+if(/^em/.test(k))return['Ile złotych jest razem?','Policz monety. Ile to złotych?','Ile pieniędzy widzisz?','Jaką kwotę tworzą te monety?'];
+if(/^eb/.test(k))return['Ile złotych zapłacisz za obie rzeczy?','Kupujesz obie rzeczy. Ile to kosztuje?','Ile pieniędzy trzeba na te zakupy?','Jaka jest łączna cena?'];
+const V={'Co jest zdrowsze?':['Co lepiej wybrać dla zdrowia?','Co posłuży Twojemu zdrowiu?','Wybierz zdrowy produkt'],
+'Co to jest?':['Jak to się nazywa?','Co widzisz na obrazku?','Wybierz nazwę obrazka','Rozpoznaj, co to'],
+'Które zwierzę jest aktywne w nocy?':['Kto nie śpi, gdy świeci księżyc?','Które zwierzę wychodzi na łowy po zmroku?','Wskaż nocne zwierzę'],
+'Jaką emocję pokazuje ta buzia?':['Co czuje ta buzia?','Jaki nastrój widzisz na tej buzi?','Nazwij uczucie z obrazka','Jak czuje się ta osoba?'],
+'Na jaką literę zaczyna się nazwa obrazka?':['Jaka jest pierwsza litera nazwy obrazka?','Powiedz, co widzisz. Od jakiej litery zaczyna się to słowo?','Wybierz literę z początku nazwy obrazka'],
+'Znajdź taką samą małą literę':['Która mała litera pasuje do wielkiej?','Wskaż małą literę do pary','Jak wygląda ta litera, gdy jest mała?'],
+'Przeczytaj wyraz i wybierz obrazek':['Który obrazek pasuje do wyrazu?','Przeczytaj i wskaż ilustrację','Co oznacza ten wyraz? Wybierz obrazek'],
+'Ułóż zdanie z wyrazów':['Ułóż wyrazy w dobrej kolejności','Zbuduj zdanie z rozsypanki','Uporządkuj wyrazy, aby powstało zdanie','Jakie zdanie ukryło się w rozsypance?'],
+'Połącz obrazek z wyrazem':['Dobierz wyrazy do obrazków','Połącz w pary ilustracje i słowa']};
+if(m=p.match(/^Ile głosek ma wyraz „(.+)”\?$/))return[p,`Przegłoskuj wyraz „${m[1]}”. Ile słyszysz głosek?`,`Z ilu głosek składa się wyraz „${m[1]}”?`];
+if(m=p.match(/^Ile samogłosek ma wyraz „(.+)”\?$/))return[p,`Policz samogłoski w wyrazie „${m[1]}”`,`Ile razy słychać samogłoskę w wyrazie „${m[1]}”?`];
+if(m=p.match(/^Głoska „(.+)” to…$/))return[p,`Czym jest głoska „${m[1]}”?`,`Do jakiej grupy należy głoska „${m[1]}”?`];
+return V[p]?[p,...V[p]]:[p];};
+SU.find(x=>x.id==='egz').s.forEach(s=>{const make=s[3].exam;s[3].fresh=()=>{
+const eh=sv.eh||(sv.eh={}),old=eh[s[0]]||[],prev=eh[s[0]+'_a']||[],no=eh[s[0]+'_n']|0;
+const cand=Array.from({length:300},make),used=new Set(),count={},out=[],ans=[],said={};
+cand[0].forEach((_,i)=>{let best=null,bs=Infinity;for(const c of cand){const x=c[i];if(used.has(x.k))continue;const a=nrm(x),r=old.lastIndexOf(x.k)+1,n=count[a]||0;
+const sc=(a===ans[i-1]?1e7:0)+(a===ans[i-2]?1e6:0)+(n>2?1e5:0)+r*100+n*n*20+(a===prev[i]?10:0)+Math.random();
+if(sc<bs){bs=sc;best=x;}}
+best=best||cand[0][i];const a=nrm(best);used.add(best.k);count[a]=(count[a]||0)+1;ans.push(a);
+const v=phr(best),t=v[0],c=said[v.join('|').replace(/\d+|„.+?”/g,'')]=(said[v.join('|').replace(/\d+|„.+?”/g,'')]??no*2-1)+1;
+out.push(Object.assign({},best,{p:v[c%v.length]||t}));});
+eh[s[0]]=old.concat(out.map(x=>x.k)).slice(-120);eh[s[0]+'_a']=ans;eh[s[0]+'_n']=no+1;ps();return out;};});}
 
 render();
 })();
